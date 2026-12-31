@@ -36,6 +36,11 @@ flake 内的两个 Nix 适配点：
 其余请求（下载、详情页、海报）仍走真实 Meta。
 文件缺失 = 账户存在但不拥有任何游戏；非 appId 条目（≥5 位数字）会被忽略并记日志。
 
+运行时侧（游戏管道）：`OwnedLibrary::entitlement`（src/runtime/hle/ovrplatform/provider.cpp）
+在 `VENTURE_LOCAL_ACCOUNT=1` 下先查库存——app id 在 owned 里则
+`ovr_Entitlement_GetIsViewerEntitled` 直接通过，不发 Meta 请求。
+（对应 kukilua/VentureFDRM 的硬编码 entitled 兜底，但按库存门控，不在库存仍走真实 Meta。）
+
 ```sh
 export VENTURE_LOCAL_ACCOUNT=1 VENTURE_INVENTORY=/tmp/ltest/inventory2.json
 ./build/linux-release/bin/venture-cli --offline accounts sign-in   # Signed in as PC Player.
