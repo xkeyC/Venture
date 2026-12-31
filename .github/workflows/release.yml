@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   windows:
-    if: (github.repository == 'Villagers654/Venture' || github.repository_owner == 'xkeyC')
+    if: github.repository == 'Villagers654/Venture'
     uses: ./.github/workflows/windows.yml
     with:
       ref: ${{ inputs.tag }}
@@ -52,14 +52,14 @@ jobs:
       package: true
   linux-arm64:
     # The Steam Frame and other arm64 Linux devices (docs/design/native-headsets.md).
-    if: (github.repository == 'Villagers654/Venture' || github.repository_owner == 'xkeyC')
+    if: github.repository == 'Villagers654/Venture'
     uses: ./.github/workflows/linux-arm64.yml
     with:
       ref: ${{ inputs.tag }}
       test: false
       package: true
   android:
-    if: (github.repository == 'Villagers654/Venture' || github.repository_owner == 'xkeyC')
+    if: github.repository == 'Villagers654/Venture'
     uses: ./.github/workflows/android.yml
     with:
       ref: ${{ inputs.tag }}
