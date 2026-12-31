@@ -1,5 +1,6 @@
 #include "common/meta/auth.h"
 #include "common/digest.h"
+#include "common/meta/local.h"
 #include <algorithm>
 #include <optional>
 #include <regex>
@@ -88,6 +89,10 @@ std::string validate_callback(std::string_view url,
 }
 Json post(std::string_view url, const http::Fields &fields,
           std::stop_token stop, const http::Fields &headers) {
+  // A local account answers the account and library queries itself; anything
+  // else (downloads, listings) still reaches Meta.
+  if (auto canned = local_respond(url, fields))
+    return *canned;
   auto r = http::post(url, fields, stop, headers);
   auto j = Json::parse(r.body, nullptr, false);
   auto error = field(j, "error");

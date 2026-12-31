@@ -6,6 +6,7 @@
 #include "common/environment.h"
 #include "common/search.h"
 #include "launcher/core.h"
+#include "common/meta/local.h"
 #include "launcher/i18n/i18n.h"
 #include "launcher/ui/rich_text.h"
 
@@ -916,7 +917,9 @@ int Cli::export_saves_cmd(const Args &args) {
 int Cli::play_game(const Args &args) {
   wait_scan();
   auto g = resolve_game(args.word(1, "game"));
-  if (!installed(g.id))
+  // A paused or imported install (complete == false) plays like the window's
+  // Play button; only a missing installation refuses.
+  if (!installed(g.id, false))
     throw std::runtime_error(std::format("{} is not installed. Install it first: venture-cli install \"{}\"", g.name,
                                          g.name));
   std::string key = play_key(g.id);
@@ -1233,7 +1236,7 @@ int Cli::accounts_cmd(const Args &args) {
     return 0;
   }
   if (sub == "sign-in") {
-    if (options_.offline)
+    if (options_.offline && !meta::local_account_enabled())
       throw std::runtime_error("Sign-in needs a connection. Run without --offline.");
     notice_.clear();
     (void)args.flag("--manual");  // the only way now; still accepted

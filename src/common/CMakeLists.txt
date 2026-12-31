@@ -21,6 +21,7 @@ add_library(venture_common STATIC
   system_fonts.cpp
   http/client.cpp
   meta/auth.cpp
+  meta/local.cpp
   meta/accounts.cpp
   meta/store.cpp
   meta/commerce.cpp

@@ -14,6 +14,7 @@
 #include "common/download/asset_files.h"
 #include "common/environment.h"
 #include "common/file_ops.h"
+#include "common/meta/local.h"
 #include "common/injected_modules.h"
 #include "common/first_launch.h"
 #include "common/game_cache.h"
@@ -1162,7 +1163,7 @@ void Core::add_owned() {
   });
 }
 void Core::refresh() {
-  if (options_.offline) {
+  if (options_.offline && !meta::local_account_enabled()) {
     notice_ = i18n::tr("Offline mode. Restart without --offline to connect to Meta.");
     return;
   }
@@ -1283,6 +1284,25 @@ void Core::select(std::string id) {
       });
 }
 void Core::sign_in() {
+  // A local account signs in by itself: no browser, no Meta round trip, no
+  // network at all (owned games are verified against inventory.json).
+  if (meta::local_account_enabled()) {
+    try {
+      auto session = meta::local_session();
+      account_key_ = vault_.upsert(session);
+      session_ = session;
+      account_scope_ = session.account_id;
+      reload_accounts();
+      if (downloads_)
+        downloads_->set_account(account_key_);
+      auth_status_ = i18n::tr("Local account active; owned games come from inventory.json.");
+      refresh();
+    } catch (const std::exception &e) {
+      auth_status_.clear();
+      error(e.what());
+    }
+    return;
+  }
   if (options_.offline) {
     notice_ = i18n::tr("Sign-in needs a connection. Restart without --offline.");
     return;
