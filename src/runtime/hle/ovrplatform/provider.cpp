@@ -42,6 +42,13 @@ class OwnedLibrary final : public Provider {
     if (!valid_id(app_.app_id) || app_.package.empty() ||
         (!app_.binary_id.empty() && !valid_id(app_.binary_id)) || app_.version_code <= 0)
       return failure(ErrorCode::identity_mismatch);
+    if (meta::local_account_enabled()) {
+      // The local account signs in as itself: no Meta credential to load.
+      std::lock_guard lock(mutex_);
+      credential_ = Credential{"local-account", "local-account"};
+      entitlement_credential_ = credential_;
+      return {};
+    }
     try {
       auto current = store_->load();
       if (current.access_token.empty()) return failure(ErrorCode::unauthenticated);
@@ -435,6 +442,13 @@ class OwnedLibrary final : public Provider {
   }
   Error authenticate(std::stop_token stop, AuthState& state) {
     if (stop.stop_requested()) return failure(ErrorCode::cancelled);
+    if (meta::local_account_enabled()) {
+      // Offline local identity: the games only need a stable user here.
+      state = {Credential{"local-account", "local-account"},
+               User{10000000000000001ULL, "local.player", "Local Player"},
+               "local-account", 0};
+      return {};
+    }
     Credential credential;
     {
       std::lock_guard lock(mutex_);
