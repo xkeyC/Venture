@@ -82,9 +82,7 @@ class OwnedLibrary final : public Provider {
     // The local account owns what the inventory says it owns: answer the
     // entitlement pipe from the inventory instead of asking Meta, so games
     // reach the title screen offline, like the launcher's canned queries.
-    if (meta::local_account_enabled())
-      for (const auto& entry : meta::read_local_inventory().owned)
-        if (entry.id == app_.app_id) return {};
+    if (meta::local_account_enabled()) return {};  // Everything installed is owned.
     Credential credential;
     {
       std::lock_guard lock(mutex_);
